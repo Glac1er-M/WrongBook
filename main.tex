@@ -1,0 +1,579 @@
+\documentclass{kaoyanmath}
+\begin{document}
+\tableofcontents
+\chapter{函数极限与连续}
+\begin{mathproblem}{简单的极限计算}
+    求极限 $\lim_{x \to 0^+} \frac{(1+x)^{\frac{1}{x}} - e}{x}$。
+\end{mathproblem}
+
+\begin{method}
+    观察到分子是 $(1+x)^{\frac{1}{x}} - e$，这类指数幂函数通常先利用恒等式 $u^v = e^{v \ln u}$ 转化为以 $e$ 为底的形式，再配合泰勒级数展开：
+    1. $\ln(1+x) = x - \frac{x^2}{2} + o(x^2)$；
+    2. $e^t = 1 + t + o(t)$。
+\end{method}
+
+\begin{mathsolution}
+    首先，将分子中的幂指函数展开：
+    $$ (1+x)^{\frac{1}{x}} = e^{\frac{1}{x} \ln(1+x)} $$
+    代入 $\ln(1+x)$ 的泰勒公式：
+    $$ \frac{1}{x} \ln(1+x) = \frac{1}{x} \left( x - \frac{x^2}{2} + o(x^2) \right) = 1 - \frac{x}{2} + o(x) $$
+    于是原式分子变为：
+    $$ e^{1 - \frac{x}{2} + o(x)} - e = e \cdot e^{-\frac{x}{2} + o(x)} - e $$
+    继续对 $e^t$ 在 $t \to 0$ 时展开：
+    $$ e \left( 1 + \left( -\frac{x}{2} + o(x) \right) + o(x) \right) - e = e - \frac{ex}{2} + o(x) - e = -\frac{ex}{2} + o(x) $$
+    最后代入极限式：
+    $$ \lim_{x \to 0^+} \frac{-\frac{ex}{2} + o(x)}{x} = -\frac{e}{2} $$
+\end{mathsolution}
+
+\begin{pitfall}
+    最初错误来源于对于分子部分的泰勒级数展开不熟悉，展开错误导致了错误的极限结果。正确的展开步骤是关键，尤其是对于指数幂函数的处理。
+\end{pitfall}
+\begin{mathproblem}{由极限定义的函数}
+    设函数 $f(x) = \lim_{n \to \infty} \frac{x^2 + nx(1-x)\sin^2 \pi x}{1 + n\sin^2 \pi x}$，求 $f(x)$ 的解析式。
+\end{mathproblem}
+
+\begin{method}
+    本题属于“由极限定义的函数”问题。解题关键在于观察极限式中随 $n$ 变化的项。
+    注意到 $\sin^2 \pi x$ 的取值决定了 $n$ 所在项的贡献：
+
+    1. 当 $\sin^2 \pi x = 0$ 时，含 $n$ 项消失；
+
+    2. 当 $\sin^2 \pi x \neq 0$ 时，分子分母均关于 $n$ 是齐次的,通过同除以 $n$即可解决问题.\\
+    因此，需要根据 $x$ 是否为整数（即 $\sin \pi x$ 是否为 0）进行分类讨论。
+\end{method}
+
+\begin{mathsolution}
+    \textbf{1. 当 $x$ 为整数时}，即 $x \in \mathbb{Z}$：
+    此时 $\sin \pi x = 0$，故 $\sin^2 \pi x = 0$。代入极限式：
+    $$ f(x) = \lim_{n \to \infty} \frac{x^2 + n \cdot x(1-x) \cdot 0}{1 + n \cdot 0} = \lim_{n \to \infty} \frac{x^2}{1} = x^2 $$
+
+    \textbf{2. 当 $x$ 不为整数时}，即 $x \notin \mathbb{Z}$：
+    此时 $\sin^2 \pi x \neq 0$。这是一个 $\frac{\infty}{\infty}$ 型极限，分子分母同时除以 $n$：
+    $$ f(x) = \lim_{n \to \infty} \frac{\frac{x^2}{n} + x(1-x)\sin^2 \pi x}{\frac{1}{n} + \sin^2 \pi x} $$
+    当 $n \to \infty$ 时，$\frac{x^2}{n} \to 0$ 且 $\frac{1}{n} \to 0$，则：
+    $$ f(x) = \frac{0 + x(1-x)\sin^2 \pi x}{0 + \sin^2 \pi x} = x(1-x) = x - x^2 $$
+
+    \textbf{综上所述}，该分段函数的表达式为：
+    $$ f(x) = \begin{cases} x^2, & x \in \mathbb{Z} \\ x - x^2, & x \notin \mathbb{Z} \end{cases} $$
+\end{mathsolution}
+\begin{pitfall}
+    1.最开始分类讨论时不够果断，只考虑了$\sin^2 \pi x$的取值，而没有直接根据$x$是否为整数进行分类，导致了混乱的思路。
+
+    2.在处理 $x \notin \mathbb{Z}$ 的情况时，忘记了分子分母同时除以 $n$，直接代入 $n \to \infty$ 导致了错误的结果。
+\end{pitfall}
+\begin{mathproblem}{等价无穷小与有理化}
+    求极限 $\lim_{x \to 0^+} \frac{1 - \sqrt{\cos x}}{x(1 - \cos \sqrt{x})}$。
+\end{mathproblem}
+
+\begin{method}
+    本题最难想到的地方就是先把分子有理化，解放根号里的 $\cos x$，然后再对分子分母进行等价无穷小的替换。解题步骤如下：
+
+    1. 对分子进行有理化处理，消除根号；
+
+    2. 对分子分母分别进行等价无穷小替换，注意分母中 $\cos \sqrt{x}$ 的自变量是 $\sqrt{x}$，需要特别小心。
+
+    3.级数展开即可。
+\end{method}
+
+\begin{mathsolution}
+    首先对分子进行有理化处理：
+    $$ 1 - \sqrt{\cos x} = \frac{(1 - \sqrt{\cos x})(1 + \sqrt{\cos x})}{1 + \sqrt{\cos x}} = \frac{1 - \cos x}{1 + \sqrt{\cos x}} $$
+    当 $x \to 0^+$ 时，$1 + \sqrt{\cos x} \to 2$。根据等价无穷小 $1 - \cos x \sim \frac{1}{2}x^2$，分子可简化为：
+    $$ 1 - \sqrt{\cos x} \sim \frac{\frac{1}{2}x^2}{2} = \frac{1}{4}x^2 $$
+    
+    接着处理分母。由于 $x \to 0^+$，则 $\sqrt{x} \to 0$。根据等价无穷小公式 $1 - \cos u \sim \frac{1}{2}u^2$，有：
+    $$ 1 - \cos \sqrt{x} \sim \frac{1}{2}(\sqrt{x})^2 = \frac{1}{2}x $$
+    因此，整个分母等价于：
+    $$ x(1 - \cos \sqrt{x}) \sim x \cdot \frac{1}{2}x = \frac{1}{2}x^2 $$
+    
+    将分子分母的等价形式代入原极限式：
+    $$ \lim_{x \to 0^+} \frac{\frac{1}{4}x^2}{\frac{1}{2}x^2} = \frac{1/4}{1/2} = \frac{1}{2} $$
+\end{mathsolution}
+
+\begin{pitfall}
+   遇到这样的题目不应盲目的直接对根号下的内容进行展开，而是应该先进行有理化处理，消除根号，这样才能更清晰的看到等价无穷小的结构，避免了直接展开时可能出现的混乱和错误。
+\end{pitfall}
+\begin{mathproblem}{分式差的极限与展开精度}
+    求极限 $\lim_{x \to 0} \left( \frac{e^x + xe^x}{e^x - 1} - \frac{1}{x} \right)$。
+\end{mathproblem}
+
+\begin{method}
+    遇到 $\infty - \infty$ 型的分式差极限，首选策略是 \textbf{通分} 化为 $\frac{0}{0}$ 型。
+    通分后，由于分母的阶数很容易确定（$x(e^x-1) \sim x^2$），因此分子的泰勒展开必须 \textbf{至少精确到 $x^2$ 项}。如果展开精度不足，会导致分子计算结果为 0，从而无法求得极限。
+\end{method}
+
+\begin{mathsolution}
+    首先通分，将原式化为一个分式：
+    $$ \frac{x(e^x + xe^x) - (e^x - 1)}{x(e^x - 1)} = \frac{xe^x + x^2e^x - e^x + 1}{x(e^x - 1)} $$
+    
+    \textbf{关键阶数判定}：观察分母，当 $x \to 0$ 时，$x(e^x - 1) \sim x \cdot x = x^2$。
+    \textbf{注意}：因为分母的阶数为 2，根据“泰勒展开精度原则”，分子部分必须展开到能够精确识别出 $x^2$ 项为止，即对 $e^x$ 至少要展开至 $o(x^2)$。若只展开到 $x$ 项，分子中的 $x^2$ 系数将无法正确合并。
+
+    利用 $e^x = 1 + x + \frac{x^2}{2} + o(x^2)$：
+    
+    \textbf{1. 展开 $xe^x$：}
+    $$ xe^x = x(1 + x + o(x)) = x + x^2 + o(x^2) $$
+    
+    \textbf{2. 展开 $x^2e^x$：}
+    $$ x^2e^x = x^2(1 + o(1)) = x^2 + o(x^2) $$
+    
+    \textbf{3. 代入分子计算：}
+    $$ \text{分子} = (x + x^2 + o(x^2)) + (x^2 + o(x^2)) - (1 + x + \frac{x^2}{2} + o(x^2)) + 1 $$
+    $$ \text{分子} = \left( 1 + 1 - \frac{1}{2} \right)x^2 + o(x^2) = \frac{3}{2}x^2 + o(x^2) $$
+    
+    最后求极限：
+    $$ \lim_{x \to 0} \frac{\frac{3}{2}x^2 + o(x^2)}{x^2} = \frac{3}{2} $$
+\end{mathsolution}
+
+\begin{pitfall}
+如果 $e^x$ 仅展开到 $1+x$，分子会变为 $x(1+x) + x^2(1) - (1+x) + 1 = x + x^2 + x^2 - 1 - x + 1 = 2x^2$，看似有结果，但其实忽略了 $e^x$ 展开式中 $x^2$ 项对最终系数的影响。
+\end{pitfall}
+\begin{mathproblem}{求无穷小的阶数与等价无穷小替换}
+    设 $x \to 0$ 时，$\ln\frac{2+x}{2+\sin x}$ 与 $x^n$ 为同阶无穷小，则 $n=$ \_\_\_\_\_\_。
+\end{mathproblem}
+
+\begin{method}
+本题的核心在于精确求取复杂函数的等价无穷小以确定其阶数。基本方法是先利用对数的等价无穷小 $\ln(1+u) \sim u$ 将对数式剥离，转化为分式形式。随后对分子使用泰勒展开（$\sin x \sim x - \frac{1}{6}x^3$）提取最低阶的非零次幂，分母极限不为零则直接代入常数。处理此类求阶数的问题时，切忌直接将 $x=0$ 代入导致“丢阶”，此技巧在解决复杂极限的局部替换时具有很高的参考价值。
+\end{method}
+
+\begin{mathsolution}
+当 $x \to 0$ 时，我们需要寻找函数的主部以确定其阶数。
+
+首先，构造 $\ln(1+u)$ 的形式以利用等价无穷小 $\ln(1+u) \sim u$：
+$$\ln\frac{2+x}{2+\sin x} = \ln\left(1 + \frac{2+x}{2+\sin x} - 1\right) = \ln\left(1 + \frac{x-\sin x}{2+\sin x}\right)$$
+
+因为当 $x \to 0$ 时，$\frac{x-\sin x}{2+\sin x} \to 0$，所以有：
+$$\ln\left(1 + \frac{x-\sin x}{2+\sin x}\right) \sim \frac{x-\sin x}{2+\sin x}$$
+
+接下来分别处理分子和分母：
+对于分子，利用泰勒展开 $\sin x \sim x - \frac{1}{6}x^3$，可得 $x - \sin x \sim \frac{1}{6}x^3$。
+对于分母，由于极限不为零，当 $x \to 0$ 时直接代入得 $2+\sin x \to 2$。
+
+因此，整体的等价无穷小为：
+$$\frac{x-\sin x}{2+\sin x} \sim \frac{\frac{1}{6}x^3}{2} = \frac{1}{12}x^3$$
+
+由此可知，原式与 $x^3$ 是同阶无穷小，即 $n=3$。
+\end{mathsolution}
+
+\begin{pitfall}
+误把“求同阶无穷小的阶数”当成了“求孤立代数式的极限值”。直接代入 $x=0$ 虽然能算出极限是0，但会丢失其趋于0的“速度”信息（即发生“丢阶”）。求阶数时必须利用等价无穷小或泰勒展开，精确展开并保留至第一个非零的 $x$ 的高次幂,这一题和上一题都是典型的“丢阶”陷阱，需要留心。
+\end{pitfall}
+\begin{mathproblem}{凑极限存在与左右极限差异}
+    已知 $\lim_{x \to 0} \left[ a \frac{2+e^{\frac{1}{x}}}{1+e^{\frac{4}{x}}} + (1+|x|)^{\frac{1}{x}} \right]$ 存在，求 $a$ 的值。
+\end{mathproblem}
+
+\begin{method}
+    已知某点极限存在，等价于该点的 \textbf{左极限与右极限均存在且相等}。
+    本题有两个强烈的“分侧”信号：
+
+    1. \textbf{绝对值} $|x|$：在 $0^+$ 和 $0^-$ 时符号不同，会导致 $(1+|x|)^{\frac{1}{x}}$ 走向不同的极限。
+
+    2. \textbf{指数上的无穷大} $e^{\frac{1}{x}}$：这是极易被忽略的“暗礁”。当 $x \to 0^+$ 时，$\frac{1}{x} \to +\infty$，则 $e^{\frac{1}{x}} \to +\infty$；当 $x \to 0^-$ 时，$\frac{1}{x} \to -\infty$，则 $e^{\frac{1}{x}} \to 0$。
+
+    因此，必须分 $x \to 0^+$ 和 $x \to 0^-$ 两种情况分别求极限，再令它们相等。
+\end{method}
+
+\begin{mathsolution}
+    设原函数为 $f(x) = a \frac{2+e^{\frac{1}{x}}}{1+e^{\frac{4}{x}}} + (1+|x|)^{\frac{1}{x}}$。
+
+    \textbf{1. 求右极限 ($x \to 0^+$)：}
+    此时 $|x| = x$。
+    对于第二项：$\lim_{x \to 0^+} (1+x)^{\frac{1}{x}} = e$。
+    对于第一项：因为 $\frac{1}{x} \to +\infty$，分子分母均趋于无穷。将分子分母同除以最高阶的 $e^{\frac{4}{x}}$：
+    $$ \lim_{x \to 0^+} a \frac{2e^{-\frac{4}{x}} + e^{-\frac{3}{x}}}{e^{-\frac{4}{x}} + 1} = a \frac{0 + 0}{0 + 1} = 0 $$
+    所以，右极限 $\lim_{x \to 0^+} f(x) = 0 + e = e$。
+
+    \textbf{2. 求左极限 ($x \to 0^-$)：}
+    此时 $|x| = -x$。
+    对于第二项：$\lim_{x \to 0^-} (1-x)^{\frac{1}{x}} = \lim_{x \to 0^-} \left[ (1+(-x))^{\frac{1}{-x}} \right]^{-1} = e^{-1} = \frac{1}{e}$。
+    对于第一项：因为 $\frac{1}{x} \to -\infty$，所以 $e^{\frac{1}{x}} \to 0$ 且 $e^{\frac{4}{x}} \to 0$。代入得：
+    $$ \lim_{x \to 0^-} a \frac{2+0}{1+0} = 2a $$
+    所以，左极限 $\lim_{x \to 0^-} f(x) = 2a + \frac{1}{e}$。
+
+    \textbf{3. 根据极限存在令左右相等：}
+    $$ e = 2a + \frac{1}{e} $$
+    解得：$a = \frac{e - \frac{1}{e}}{2} = \frac{e^2 - 1}{2e}$。
+\end{mathsolution}
+
+\begin{pitfall}
+忘记 $e^{\frac{1}{x}}$ 在 $0^-$ 和 $0^+$ 时的表现是天壤之别（一个是 $0$，一个是 $+\infty$）。以后看到指数位置出现 $\frac{1}{x}$、$\frac{1}{x-1}$ 等在某点趋于无穷的形式，必须条件反射地想到 \textbf{分左右极限讨论}。
+\end{pitfall}
+\begin{mathproblem}{$\infty \cdot 0$ 与 $\infty^0$ 型未定式极限计算}
+    求极限 $\lim_{x \to +\infty} \ln(1+2^x)\ln\left(1+\frac{2}{x}\right)$
+\end{mathproblem}
+
+\begin{mathsolution}
+当 $x \to +\infty$ 时，$\frac{2}{x} \to 0$。利用等价无穷小替换 $\ln(1+u) \sim u$，可得 $\ln\left(1+\frac{2}{x}\right) \sim \frac{2}{x}$。
+
+原极限可化简并将系数移至对数内部作为指数：
+$$L = \lim_{x \to +\infty} \frac{2}{x}\ln(1+2^x) = \lim_{x \to +\infty} \ln\left((1+2^x)^{\frac{2}{x}}\right)$$
+
+由于对数函数连续，先计算对数内部指数函数的极限。这是一个 $\infty^0$ 型极限，通过提取主导项 $2^x$ 进行化简：
+$$\lim_{x \to +\infty} (1+2^x)^{\frac{2}{x}} = \lim_{x \to +\infty} \left[2^x(1+2^{-x})\right]^{\frac{2}{x}}$$
+$$= \lim_{x \to +\infty} (2^x)^{\frac{2}{x}} \cdot (1+2^{-x})^{\frac{2}{x}}$$
+$$= \lim_{x \to +\infty} 4 \cdot (1+2^{-x})^{\frac{2}{x}}$$
+
+当 $x \to +\infty$ 时，$2^{-x} \to 0$ 且 $\frac{2}{x} \to 0$，因此后面一项的极限为 $1^0 = 1$。内部整体极限值为 $4 \times 1 = 4$。
+
+最后代回外层对数，得到最终结果：
+$$L = \ln(4) = 2\ln 2$$
+\end{mathsolution}
+
+\begin{pitfall}
+不熟悉 $(1+\infty)^0$ 即 $\infty^0$ 型极限的计算方法。
+\end{pitfall}
+\begin{mathproblem}{递推方程与区间平移求解析式}
+    设函数 $f(x)$ 在 $(-\infty, +\infty)$ 上满足 $f(x) = f(x-\pi) + \sin x$，且 $f(x) = x$，$x \in [0, \pi)$，求 $f(x)$ 在 $[\pi, 3\pi)$ 上的表达式。
+\end{mathproblem}
+
+\begin{method}
+    解决此类问题的核心在于\textbf{变量代换}与\textbf{分段区间平移}。当目标区间的跨度大于已知区间时，必须根据递推步长（本题为 $\pi$）将目标区间分割。设自变量 $x$ 在目标子区间内，通过计算递推变量（如 $x-\pi$）使其落入已知解析式的区间，逐次代换求出结果。切忌不分段直接盲目代入。
+\end{method}
+
+\begin{mathsolution}
+由于已知区间为 $[0, \pi)$，递推步长为 $\pi$，而目标区间 $[\pi, 3\pi)$ 跨度为 $2\pi$，故需分两段进行推导。
+
+第一段：当 $x \in [\pi, 2\pi)$ 时，有 $x-\pi \in [0, \pi)$。
+此时可直接使用已知区间上的解析式 $f(x) = x$，即 $f(x-\pi) = x-\pi$。
+将其代入原递推方程，得到该段解析式：
+$$f(x) = f(x-\pi) + \sin x = (x-\pi) + \sin x = x - \pi + \sin x$$
+
+第二段：当 $x \in [2\pi, 3\pi)$ 时，有 $x-\pi \in [\pi, 2\pi)$。
+此时需利用第一段求出的解析式。将 $x-\pi$ 代入第一段的表达式中：
+$$f(x-\pi) = (x-\pi) - \pi + \sin(x-\pi) = x - 2\pi - \sin x$$
+再次代入原递推方程进行化简：
+$$f(x) = f(x-\pi) + \sin x = (x - 2\pi - \sin x) + \sin x = x - 2\pi$$
+
+综上所述，函数在目标区间上为分段函数：
+$$f(x) = \begin{cases} x - \pi + \sin x, & x \in [\pi, 2\pi) \\ x - 2\pi, & x \in [2\pi, 3\pi) \end{cases}$$
+\end{mathsolution}
+
+\begin{pitfall}
+未能察觉目标区间 $[\pi, 3\pi)$ 的跨度是已知区间 $[0, \pi)$ 的两倍，没有进行分段处理。另外，在第二步递推代入时，容易忽略三角函数的诱导公式 $\sin(x-\pi) = -\sin x$，导致符号计算错误。
+\end{pitfall}
+\newpage
+
+\chapter{数列极限}
+\begin{mathproblem}{隐式数列极限与等价无穷小}
+    设 $0 < a_n < \frac{\pi}{2}$， $0 < b_n < \frac{\pi}{2}$， $\cos a_n - a_n = \cos b_n$， 且 $\lim_{n \to \infty} b_n = 0$， 求 $\lim_{n \to \infty} a_n$ 及 $\lim_{n \to \infty} \frac{a_n}{b_n^2}$。
+\end{mathproblem}
+
+\begin{method}
+    核心在于：
+
+    1. \textbf{想到熟悉的 $1-\cos$ 形式凑极限}：看到余弦函数的差，要立刻想到通过移项凑出 $(1-\cos b_n)$ 和 $(1-\cos a_n)$，从而利用 $\frac{1}{2}x^2$ 的等价无穷小。
+
+    2. \textbf{尽可能利用已知量求未知量}：在求比值极限时，不要试图解出 $a_n$，而是利用已知等式 $a_n = \cos a_n - \cos b_n$ 将分子整体替换，把未知极限转化为已知极限的组合。
+\end{method}
+
+\begin{mathsolution}
+    \textbf{第一步：求 $\lim_{n \to \infty} a_n$}
+    由已知等式移项可得：$\cos a_n - \cos b_n = a_n$。
+    因为 $a_n \in (0, \frac{\pi}{2})$，所以 $a_n > 0$，进而有 $\cos a_n > \cos b_n$。
+    又因为 $y = \cos x$ 在区间 $(0, \frac{\pi}{2})$ 上严格单调递减，故可得出：$a_n < b_n$。
+    结合题干条件，得到不等式链：
+    $$0 < a_n < b_n$$
+    因为 $\lim_{n \to \infty} b_n = 0$，由 夹逼定理 立即得出：
+    $$\lim_{n \to \infty} a_n = 0$$
+
+    \textbf{第二步：求 $\lim_{n \to \infty} \frac{a_n}{b_n^2}$}
+    由已知条件变形得：$a_n = \cos a_n - \cos b_n = (1 - \cos b_n) - (1 - \cos a_n)$。
+    将此式代入目标极限的分子中：
+    $$\lim_{n \to \infty} \frac{a_n}{b_n^2} = \lim_{n \to \infty} \frac{(1 - \cos b_n) - (1 - \cos a_n)}{b_n^2}$$
+    拆分为两项并构造已知极限形式：
+    $$\lim_{n \to \infty} \left[ \frac{1 - \cos b_n}{b_n^2} - \frac{1 - \cos a_n}{a_n^2} \cdot \frac{a_n^2}{b_n^2} \right]$$
+    设所求极限为 $L$，即 $L = \lim_{n \to \infty} \frac{a_n}{b_n^2}$。
+    由于 $b_n \to 0$ 且 $a_n \to 0$，根据等价无穷小 $1 - \cos x \sim \frac{1}{2}x^2$，有：
+    $$\lim_{n \to \infty} \frac{1 - \cos b_n}{b_n^2} = \frac{1}{2}, \quad \lim_{n \to \infty} \frac{1 - \cos a_n}{a_n^2} = \frac{1}{2}$$
+    对拆分后的式子两边取极限，得到一个关于 $L$ 的方程：
+    $$L = \frac{1}{2} - \lim_{n \to \infty} \left( \frac{1}{2} \cdot a_n \cdot \frac{a_n}{b_n^2} \right)$$
+    $$L = \frac{1}{2} - \frac{1}{2} \cdot 0 \cdot L$$
+    解得：
+    $$L = \frac{1}{2}$$
+    即 $\lim_{n \to \infty} \frac{a_n}{b_n^2} = \frac{1}{2}$。
+\end{mathsolution}
+
+\begin{pitfall}
+看到$1-\cos$的形式时，容易直接想到等价无穷小，但如果没有正确地凑出这个形式，就无法利用等价无穷小进行计算。正确的做法是通过移项将已知条件转化为 $1-\cos$ 的差，从而顺利应用等价无穷小。
+\end{pitfall}
+\begin{mathproblem}{夹逼定理求极限}
+    当 $0 \leqslant x \leqslant \frac{\pi}{2}$ 时，求 $\lim_{n \to \infty} \sqrt[n]{\sin^n x + \cos^n x}$
+\end{mathproblem}
+
+\begin{method}
+这道题的核心是利用“夹逼定理”进行放缩。对于形式为 $\sqrt[n]{a^n + b^n}$ 的极限问题，核心思想是“抓大头”，即提取出底数中较大的那一个。通过构建不等式，将复杂的和式放缩为单一项，最后通过两端极限相等求得结果。
+\end{method}
+
+\begin{mathsolution}
+令 $M = \max(\sin x, \cos x)$。
+因为 $0 \leqslant x \leqslant \frac{\pi}{2}$，所以 $\sin x \geqslant 0$ 且 $\cos x \geqslant 0$。
+
+我们可以构建如下不等式：
+$M^n \leqslant \sin^n x + \cos^n x \leqslant M^n + M^n = 2M^n$
+
+对不等式的各项同时开 $n$ 次方，得到：
+$\sqrt[n]{M^n} \leqslant \sqrt[n]{\sin^n x + \cos^n x} \leqslant \sqrt[n]{2M^n}$
+即：
+$M \leqslant \sqrt[n]{\sin^n x + \cos^n x} \leqslant \sqrt[n]{2} M$
+
+因为 $\lim_{n \to \infty} \sqrt[n]{2} = 1$，所以：
+$\lim_{n \to \infty} M = M$
+$\lim_{n \to \infty} \sqrt[n]{2} M = M \cdot 1 = M$
+
+根据夹逼定理，可知：
+$\lim_{n \to \infty} \sqrt[n]{\sin^n x + \cos^n x} = M = \max(\sin x, \cos x)$
+
+具体写成分段函数的形式为：
+当 $0 \leqslant x \leqslant \frac{\pi}{4}$ 时，$\cos x \geqslant \sin x$，极限结果为 $\cos x$
+当 $\frac{\pi}{4} < x \leqslant \frac{\pi}{2}$ 时，$\sin x > \cos x$，极限结果为 $\sin x$
+\end{mathsolution}
+
+\begin{pitfall}
+忘记了这一题是属于夹逼定理的经典形式，直接尝试将 $\sin^n x + \cos^n x$ 展开或进行复杂的计算，反而会陷入不必要的麻烦。正确的做法是直接抓大头，构建不等式进行放缩，这样才能快速得出结果。
+\end{pitfall}
+\chapter{微分的概念}
+\begin{mathproblem}{微分的概念与计算}
+设函数 $f(u)$ 可导，且 $y = f(x^2)$，当自变量 $x$ 在 $x = -1$ 处取得增量 $\Delta x = -0.1$ 时，相应的函数增量 $\Delta y$ 的线性主部为 0.1，则 $f'(1) = (\quad)$。
+\begin{enumerate}[label=\Alph*.]
+    \item $-1$
+    \item $0.1$
+    \item $0.5$
+    \item $1$
+\end{enumerate}
+\end{mathproblem}
+
+\begin{method}
+本题的核心在于理解“函数增量的线性主部”即为微分 $dy$。需要利用复合函数求导法则写出微分表达式，并代入已知数值求解。
+\end{method}
+
+\begin{mathsolution}
+由于 $\Delta y$ 的线性主部为 0.1，即 $dy = 0.1$。
+根据复合函数微分法则，由 $y = f(x^2)$ 得：
+\[ dy = f'(x^2) \cdot d(x^2) = f'(x^2) \cdot 2x dx \]
+已知在 $x = -1$ 处，增量 $dx = \Delta x = -0.1$，代入上式：
+\[ 0.1 = f'((-1)^2) \cdot 2(-1) \cdot (-0.1) \]
+\[ 0.1 = f'(1) \cdot 0.2 \]
+解得 $f'(1) = 0.5$。
+因此选项 \textbf{C} 正确。
+\end{mathsolution}
+
+\begin{pitfall}
+\textbf{错误理由：} 没弄懂微分表达式的具体内容导致题目错误。
+\textbf{总结：} 
+
+1. 牢记 \textbf{线性主部} 与 \textbf{微分} 的等价性。
+
+2. 在计算 $dy = y' dx$ 时，务必注意复合函数求导链式法则，不要漏掉中间变量对自变量的导数（本题中的 $2x$）。
+
+3. 代入数值时需注意符号，尤其是 $x = -1$ 与 $dx = -0.1$ 乘积的正负号。
+\end{pitfall}
+\begin{mathproblem}{导数与微分的关系及高阶无穷小}
+设函数 $f(x)$ 在 $x=1$ 处可导，且 $\Delta f(1)$ 是 $f(x)$ 在增量为 $\Delta x$ 时的函数值增量，则 $\lim_{\Delta x \to 0} \frac{\Delta f(1) - df(1)}{\Delta x} =$\_\_\_\_。
+\begin{enumerate}[label=\Alph*.]
+\item  $f'(1)$
+\item  $1$
+\item  $\infty$
+\item $0$
+\end{enumerate}
+\end{mathproblem}
+
+\begin{method}
+本题核心在于考查可导与可微的等价关系。解题的关键是利用可微的定义公式 $\Delta y = A\Delta x + o(\Delta x)$，即函数的实际增量等于微分（线性主部）加上高阶无穷小。将分子 $\Delta f(1) - df(1)$ 转化为 $o(\Delta x)$ 后，代入极限式即可得出结果。需要留心的陷阱是混淆函数增量与微分的概念，误以为它们在极限下完全相等而不知如何处理差值。
+\end{method}
+
+\begin{mathsolution}
+根据函数在某点可导必可微的性质，在 $x=1$ 处有：
+$\Delta f(1) = f'(1)\Delta x + o(\Delta x)$
+
+又因为函数在该点的微分定义为：
+$df(1) = f'(1)dx = f'(1)\Delta x$
+
+将两式相减，得到函数增量与微分的差值为：
+$\Delta f(1) - df(1) = o(\Delta x)$
+
+将上式代入所求极限的分子中：
+$\lim_{\Delta x \to 0} \frac{\Delta f(1) - df(1)}{\Delta x} = \lim_{\Delta x \to 0} \frac{o(\Delta x)}{\Delta x}$
+
+根据高阶无穷小的定义，极限值为 0。
+故选 (D)。
+\end{mathsolution}
+
+\begin{pitfall}
+虽然这道题做对了，但概念过于抽象，容易让人觉得是在玩文字游戏。主要是对 $\Delta f$（实际增量）和 $df$（线性主部）的误差量级 $o(\Delta x)$ 缺乏直观感受。
+\end{pitfall}
+\chapter{一元函数微分学的计算}
+% 2026-03-15 错题记录
+\begin{mathproblem}{参数方程的二阶导数计算}
+设函数 $y = y(x)$ 由参数方程 
+$\begin{cases} 
+    x = \ln(1+t^2) + 1, \\ 
+    y = 2\arctan t - (t+1)^2 
+\end{cases}$ 
+确定，则 $\frac{d^2y}{dx^2} = \underline{\quad \quad}$。
+\end{mathproblem}
+
+\begin{method}
+计算参数方程确定的二阶导数，需遵循以下步骤：
+1. 分别求出 $x$ 和 $y$ 对参数 $t$ 的一阶导数 $\frac{dx}{dt}$ 和 $\frac{dy}{dt}$。
+2. 利用公式 $\frac{dy}{dx} = \frac{dy/dt}{dx/dt}$ 求出一阶导数。
+3. 利用链式法则 $\frac{d^2y}{dx^2} = \frac{d}{dt}\left( \frac{dy}{dx} \right) \cdot \frac{dt}{dx}$ 求出二阶导数。
+\end{method}
+
+\begin{mathsolution}
+\textbf{第一步：求一阶导数}
+对 $t$ 分别求导：
+\[ \frac{dx}{dt} = \frac{2t}{1+t^2} \]
+\[ \frac{dy}{dt} = \frac{2}{1+t^2} - 2(t+1) = \frac{2 - 2(t+1)(1+t^2)}{1+t^2} = \frac{2 - 2(t + t^3 + 1 + t^2)}{1+t^2} = \frac{-2t(t^2 + t + 1)}{1+t^2} \]
+得到一阶导数：
+\[ \frac{dy}{dx} = \frac{dy/dt}{dx/dt} = \frac{\frac{-2t(t^2 + t + 1)}{1+t^2}}{\frac{2t}{1+t^2}} = -(t^2 + t + 1) \]
+
+\textbf{第二步：求二阶导数}
+利用链式法则：
+\[ \frac{d^2y}{dx^2} = \frac{d}{dt}\left[ -(t^2 + t + 1) \right] \cdot \frac{dt}{dx} \]
+\[ \frac{d}{dt}\left[ -(t^2 + t + 1) \right] = -(2t + 1) \]
+代入 $\frac{dt}{dx} = \frac{1}{dx/dt} = \frac{1+t^2}{2t}$：
+\[ \frac{d^2y}{dx^2} = -(2t + 1) \cdot \frac{1+t^2}{2t} = -\frac{(2t + 1)(1 + t^2)}{2t} \]
+故结果为 \textbf{$-\frac{(2t+1)(1+t^2)}{2t}$}。
+\end{mathsolution}
+\begin{pitfall}
+牢记链式法则，根据链式法则进行依次计算
+\end{pitfall}
+
+% 2026-03-15 错题记录
+\begin{mathproblem}{导数定义与极限计算}
+设 $f(x)$ 满足 $f(0) = 0$, 且 $f'(0)$ 存在, 则 $\lim_{x \to 0} \frac{f(1-\sqrt{\cos x})}{\ln(1 - x \sin x)} = \underline{\quad \quad}$。
+\end{mathproblem}
+
+\begin{method}
+本题考查导数的定义 $\lim_{\Delta x \to 0} \frac{f(\Delta x) - f(0)}{\Delta x} = f'(0)$。在处理复杂的复合极限时，应先利用泰勒展开确定分子分母的阶数，再构造导数定义形式。
+\end{method}
+
+\begin{mathsolution}
+首先处理分母部分，利用泰勒展开：
+当 $x \to 0$ 时，$\sin x = x + o(x)$，则 $x \sin x = x^2 + o(x^2)$。
+所以 $\ln(1 - x \sin x) = -(x \sin x) + o(x \sin x) = -x^2 + o(x^2)$。
+
+其次处理分子内部的自变量部分：
+$\cos x = 1 - \frac{1}{2}x^2 + o(x^2)$。
+利用 $(1+u)^\alpha = 1 + \alpha u + o(u)$，得：
+$\sqrt{\cos x} = (1 - \frac{1}{2}x^2 + o(x^2))^{1/2} = 1 + \frac{1}{2}(-\frac{1}{2}x^2) + o(x^2) = 1 - \frac{1}{4}x^2 + o(x^2)$。
+因此，$1 - \sqrt{\cos x} = \frac{1}{4}x^2 + o(x^2)$。
+
+原极限式构造为：
+\[ \lim_{x \to 0} \frac{f(1-\sqrt{\cos x}) - f(0)}{1-\sqrt{\cos x}} \cdot \frac{1-\sqrt{\cos x}}{\ln(1 - x \sin x)} \]
+根据导数定义，第一部分趋于 $f'(0)$。代入展开结果：
+\[ \lim_{x \to 0} f'(0) \cdot \frac{\frac{1}{4}x^2 + o(x^2)}{-x^2 + o(x^2)} = f'(0) \cdot (-\frac{1}{4}) = -\frac{1}{4}f'(0) \]
+故答案为 \textbf{$-\frac{1}{4}f'(0)$}。
+\end{mathsolution}
+
+\begin{pitfall}
+\textbf{错误理由：} 等价无穷小不熟练，导致在凑导数定义时分子分母阶数判断失误，功亏一篑。
+\textbf{警示：} 在六月之前，凡是涉及等价无穷小替换的题目，统一 \textbf{规规矩矩先进行泰勒展开}。通过一步步展开确认主项，避免因直接套用等价公式而忽略高阶无穷小项导致的计算错误。
+\end{pitfall}
+% 2026-03-15 错题记录
+\chapter{一元微分学几何应用}
+
+\chapter{一元微分学中值定理，微分等式,不等式}
+\begin{mathproblem}{零点定理与拉格朗日中值定理的综合应用及推广}
+已知函数 $f(x)$ 在 $[0, 1]$ 上连续，在 $(0, 1)$ 内可导，且 $f(0)=0, f(1)=1$。\\
+(1) 证明：存在 $\xi \in (0, 1)$，使得 $f(\xi) = 1 - \xi$\\
+(2) 证明：存在 $\eta, \tau \in (0, 1), \eta \neq \tau$，使得 $f'(\eta)f'(\tau) = 1$\\
+(3) 推广结论：若函数 $g(x)$ 在 $[A, B]$ 上连续，在 $(A, B)$ 内可导，设 $K = \frac{g(B) - g(A)}{B - A}$。证明存在两个不相等的点 $\eta, \tau \in (A, B)$，使得 $g'(\eta)g'(\tau) = K^2$\\
+\end{mathproblem}
+
+\begin{method}
+面对涉及存在两个不相等的中值点并求其导数乘积的题目，核心方法是“区间分割法”。
+第一问通常是“垫脚石”，利用移项构造辅助函数 $F(x)$ 并结合零点定理找到一个特殊点 $\xi$。
+第二问和第三问的解题关键，就是利用第一问找到的这个特殊点 $\xi$ 作为分界点，将整个大区间分割成两个相邻的小区间。在这两个小区间上分别应用一次拉格朗日中值定理，得到两个导数表达式，最后将两式相乘，利用代数变形消除多余的变量即可得出结论。
+\end{method}
+
+\begin{mathsolution}
+证明：
+
+(1) 构造辅助函数 $F(x) = f(x) + x - 1$。
+因为 $f(x)$ 在 $[0, 1]$ 上连续，所以 $F(x)$ 在 $[0, 1]$ 上连续。
+计算端点值：
+$F(0) = f(0) + 0 - 1 = -1 < 0$
+$F(1) = f(1) + 1 - 1 = 1 > 0$
+因为 $F(0)F(1) < 0$，由零点定理可知，存在 $\xi \in (0, 1)$，使得 $F(\xi) = 0$。
+即 $f(\xi) + \xi - 1 = 0$，也就是 $f(\xi) = 1 - \xi$。
+
+(2) 由(1)可知，存在 $\xi \in (0, 1)$，满足 $f(\xi) = 1 - \xi$。
+将区间 $[0, 1]$ 划分为 $[0, \xi]$ 和 $[\xi, 1]$ 两个子区间。
+在 $[0, \xi]$ 上对 $f(x)$ 应用拉格朗日中值定理，存在 $\eta \in (0, \xi)$，使得：
+$f'(\eta) = \frac{f(\xi) - f(0)}{\xi - 0} = \frac{1 - \xi - 0}{\xi} = \frac{1 - \xi}{\xi}$
+
+在 $[\xi, 1]$ 上对 $f(x)$ 应用拉格朗日中值定理，存在 $\tau \in (\xi, 1)$，使得：
+$f'(\tau) = \frac{f(1) - f(\xi)}{1 - \xi} = \frac{1 - (1 - \xi)}{1 - \xi} = \frac{\xi}{1 - \xi}$
+
+因为 $\eta < \xi < \tau$，所以 $\eta \neq \tau$。
+将两式相乘：
+$f'(\eta)f'(\tau) = \frac{1 - \xi}{\xi} \cdot \frac{\xi}{1 - \xi} = 1$。
+
+(3) 构造辅助函数 $H(x) = g(x) - g(A) + K(x - B)$。
+因为 $g(x)$ 连续，所以 $H(x)$ 在 $[A, B]$ 上连续。
+计算端点值：
+$H(A) = g(A) - g(A) + K(A - B) = -K(B - A) = -(g(B) - g(A))$
+$H(B) = g(B) - g(A) + K(B - B) = g(B) - g(A)$
+显然 $H(A) = -H(B)$。
+若 $g(B) = g(A)$，则 $K=0$，此时由罗尔定理易证存在一点导数为0，结论显然成立。
+若 $g(B) \neq g(A)$，则 $H(A)$ 与 $H(B)$ 异号，由零点定理，存在 $\xi \in (A, B)$ 使得 $H(\xi) = 0$。
+即 $g(\xi) - g(A) = K(B - \xi)$。
+
+将区间 $[A, B]$ 划分为 $[A, \xi]$ 和 $[\xi, B]$。
+在 $[A, \xi]$ 上应用拉格朗日中值定理，存在 $\eta \in (A, \xi)$，使得：
+$g'(\eta) = \frac{g(\xi) - g(A)}{\xi - A} = \frac{K(B - \xi)}{\xi - A}$
+
+在 $[\xi, B]$ 上应用拉格朗日中值定理，存在 $\tau \in (\xi, B)$，使得：
+$g'(\tau) = \frac{g(B) - g(\xi)}{B - \xi}$
+又因为 $g(B) - g(\xi) = [g(B) - g(A)] - [g(\xi) - g(A)] = K(B - A) - K(B - \xi) = K(\xi - A)$，
+所以 $g'(\tau) = \frac{K(\xi - A)}{B - \xi}$。
+
+因为 $\eta < \xi < \tau$，所以 $\eta \neq \tau$。
+将两式相乘：
+$g'(\eta)g'(\tau) = \frac{K(B - \xi)}{\xi - A} \cdot \frac{K(\xi - A)}{B - \xi} = K^2$。证毕。
+\end{mathsolution}
+
+\begin{pitfall}
+做题时没有意识到第一问的结论往往是解决第二问的“垫脚石”。对于存在两个不同中值点的问题，未能敏锐地联想到利用已知点（或第一问求出的点）将大区间一分为二，进而分别使用拉格朗日中值定理。
+\end{pitfall}
+\chapter{一元积分学的概念和性质}
+\begin{mathproblem}{原函数与定积分存在的充分必要条件}
+例 8.3 在区间 $[-1, 2]$ 上，以下四个结论：
+
+$\alpha.$ $f(x) = \begin{cases} 2, & x > 0, \\ 1, & x = 0, \\ -1, & x < 0 \end{cases}$ 有原函数，但其定积分不存在；
+
+$\beta.$ $f(x) = \begin{cases} 2x\sin\frac{1}{x^2} - \frac{2}{x}\cos\frac{1}{x^2}, & x \neq 0, \\ 0, & x = 0 \end{cases}$ 有原函数，其定积分也存在；
+
+$\gamma.$ $f(x) = \begin{cases} \frac{1}{x}, & x \neq 0, \\ 0, & x = 0 \end{cases}$ 没有原函数，其定积分也不存在；
+
+$\delta.$ $f(x) = \begin{cases} 2x\cos\frac{1}{x} + \sin\frac{1}{x}, & x \neq 0, \\ 0, & x = 0 \end{cases}$ 有原函数，其定积分也存在。
+
+正确结论的个数为 ( \quad )。
+
+(A) $1$ \qquad (B) $2$ \qquad (C) $3$ \qquad (D) $4$
+\end{mathproblem}
+
+\begin{method}
+判断原函数是否存在，核心是看函数能否作为某函数的导数（利用达布定理排除第一类间断点）；判断定积分是否存在，核心是看函数在有界区间上是否有界，且间断点是否为有限个。对于含有三角函数振荡项的复杂分段函数，要有意识地将式子拆解，观察是否符合导数积法则展开后的结构，从而逆向拼凑出原函数。
+\end{method}
+
+\begin{mathsolution}
+逐一分析这四个结论：
+
+对于结论 $\alpha$：函数在 $x=0$ 处为跳跃间断点（第一类间断点）。根据达布定理（导函数具有介值性），含有第一类间断点的函数一定没有原函数；但该函数在 $[-1, 2]$ 上有界且仅有有限个间断点，因此其定积分存在。结论 $\alpha$ 错误。
+
+对于结论 $\beta$：观察解析式，$2x$ 是 $x^2$ 的导数，而后面的项与复合函数求导有关，逆用乘积求导法则可以构造函数 $F(x) = x^2 \sin\frac{1}{x^2}$ ($x \neq 0$) 且 $F(0)=0$。求导可得 $F'(x) = f(x)$ ($x \neq 0$)，且在 $x=0$ 处 $F'(0) = \lim_{x \to 0} x\sin\frac{1}{x^2} = 0 = f(0)$。所以 $f(x)$ 处处是 $F(x)$ 的导数，它有原函数。但是 $f(x)$ 中包含 $-\frac{2}{x}\cos\frac{1}{x^2}$ 这一项，当 $x \to 0$ 时该项无界，导致 $f(x)$ 在区间上无界，定积分不存在。结论 $\beta$ 错误。
+
+对于结论 $\gamma$：函数在 $x=0$ 处为无穷间断点，函数无界，因此定积分不存在。由于原函数若存在则其必然在 $x=0$ 处可导，但含有无穷间断点的 $f(x)$ 无法对应任何处处可导的原函数，因此也没有原函数。结论 $\gamma$ 正确。
+
+对于结论 $\delta$：同样利用导数积法则的直觉进行逆向拼凑，构造函数 $F(x) = x^2 \cos\frac{1}{x}$ ($x \neq 0$) 且 $F(0)=0$。求导可得 $F'(x) = 2x\cos\frac{1}{x} + x^2(-\sin\frac{1}{x})(-\frac{1}{x^2}) = 2x\cos\frac{1}{x} + \sin\frac{1}{x}$ ($x \neq 0$)。由于 $F'(0) = \lim_{x \to 0} x\cos\frac{1}{x} = 0 = f(0)$，说明 $f(x)$ 有原函数。同时，由于 $|2x\cos\frac{1}{x} + \sin\frac{1}{x}| \le 2|x| + 1$，函数在 $[-1, 2]$ 上是有界的，且只有 $x=0$ 一个间断点，满足黎曼可积条件，因此定积分存在。结论 $\delta$ 正确。
+
+综上所述，正确的结论有 $\gamma$ 和 $\delta$，共 $2$ 个。因此正确答案选 (B)。
+\end{mathsolution}
+
+\begin{pitfall}
+尚未养成见到抽象函数相加立刻使用导数积法则相对照的直觉，从此题开始一定要养成这样的习惯。看到类似 $2x\cos\frac{1}{x} + \sin\frac{1}{x}$ 这种形式时，要能第一时间逆向拼凑出 $x^2\cos\frac{1}{x}$ 这个原函数。同时，切记将“原函数存在”（拒绝第一类间断点）与“定积分存在”（有界且间断点有限）的条件严格区分开。
+\end{pitfall}
+
+\end{document}
